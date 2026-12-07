@@ -1,7 +1,17 @@
 {
   "name": "mods-workbench",
-  "owner": { "name": "macha434" },
+  "owner": {
+    "name": "macha434"
+  },
   "plugins": [
-    { "name": "concise-reply", "source": "./plugins/concise-reply", "description": "Short overview first; details only on request." }
-  ]
+    {
+      "name": "concise-reply",
+      "source": "./plugins/concise-reply",
+      "description": "Short overview first; details only on request.",
+      "author": {
+        "name": "macha434"
+      }
+    }
+  ],
+  "description": "Mods for Claude Code."
 }
