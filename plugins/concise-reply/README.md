@@ -14,6 +14,6 @@ A mod that makes Claude answer with a short overview first and give details only
 - The state is per session (`$.state`) and is ON when a session starts.
 - The band above the input shows `簡潔モード: ON` / `OFF` with a button that toggles it.
 - `/concise` toggles it too (same logic as the button).
-- `/detail` asks for the detailed version of the previous answer.
+- The band above the prompt shows the mode, a toggle button and a 詳細 (detail) button. The detail button runs the `concise-reply:detail` skill: it asks which topic to expand when the last answer had several.
 
-Prototype: `/detail` only leaves a hidden note for the model; you may still need to send a message for it to expand.
+Prototype: not yet tried in a live session (band look, clicks and the skill's question are untested).

@@ -6,7 +6,11 @@ const isOn = atom({ plugin: 'concise-reply', key: 'isOn' } as const, true)
 
 const RULE =
   'Reply style: give only a short overview first (a few lines, key points only). ' +
-  'Give details only when the user asks for them (e.g. via /detail or a follow-up question).'
+  'Give details only when the user asks for them (e.g. via the detail button or a follow-up question).'
+
+// What the band's detail button sends: the skill does the asking and the expanding.
+const DETAIL_TEXT =
+  '直前の回答を詳しく知りたいです。concise-reply:detail スキルの手順に従って、話題が複数なら先にどれにするか聞いてください。'
 
 // The one toggle, shared by the /concise command and the band's button.
 const toggle = ($: Parameters<typeof update>[0]) => update($, isOn, on => !on)
@@ -14,7 +18,6 @@ const toggle = ($: Parameters<typeof update>[0]) => update($, isOn, on => !on)
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'concise', description: 'Toggle concise replies on/off' })
-    await $.command.register({ name: 'detail', description: 'Ask for the detailed version of the last answer' })
     return next(e)
   })
 
@@ -31,11 +34,6 @@ export const register: Register = on => {
     return { text: `Concise replies: ${(await read($, isOn)) ? 'ON' : 'OFF'}` }
   })
 
-  on('command.run', { command: 'detail' }, async () => ({
-    text: 'Detail requested.',
-    context: ['The user asked for the detailed version of your previous answer. Expand it fully in your next reply.'],
-  }))
-
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
 
@@ -49,6 +47,12 @@ export const register: Register = on => {
           key="toggle"
           label={isConcise ? 'OFFにする' : 'ONにする'}
           onPress={() => toggle($)}
+        />
+        <Text> </Text>
+        <Button
+          key="detail"
+          label="詳細"
+          onPress={() => { void $.prompt.submit({ text: DETAIL_TEXT, asUser: true }) }}
         />
       </Box>
     )

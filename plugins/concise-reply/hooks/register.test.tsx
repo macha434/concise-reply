@@ -85,3 +85,16 @@ test('the style rule is composed only while ON', async ($, on) => {
   await $.command.run(CONCISE)
   expect(await ids()).not.toContain('concise-reply:rule')
 })
+
+test('the detail button submits the detail request', async ($, on) => {
+  const sent: string[] = []
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('prompt.submit', (_, e) => { sent.push(e.text); return { text: e.text } })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await ui.press({ key: 'detail' })
+  expect(sent).toHaveLength(1)
+  expect(sent.every(t => t.includes('concise-reply:detail'))).toBe(true)
+  await ui.unmount()
+})
