@@ -1,0 +1,1 @@
+{ "name": "concise-reply", "version": "0.1.0", "license": "MIT", "description": "Answer with a short overview first; give details only when asked (/concise toggles, /detail asks).", "types": "./types/index.d.ts" }
