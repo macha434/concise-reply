@@ -4,9 +4,18 @@ import type { Register } from 'claude-code'
 // Per-session state ($.state, never $.store): concise replies are ON when a session starts.
 const isOn = atom({ plugin: 'concise-reply', key: 'isOn' } as const, true)
 
-const RULE =
-  'Reply style: give only a short overview first (a few lines, key points only). ' +
-  'Give details only when the user asks for them (e.g. via the detail button or a follow-up question).'
+// The answer shape is fixed on purpose: a shape is easier to keep than "be short".
+const RULE = [
+  '簡潔モード。返答は必ず次の形にする。',
+  '1行目: 結論または答えを1文で。',
+  '続けて: 要点を箇条書きで3つまで(各1行)。',
+  '最後: 話題が複数あるときだけ、話題名を1行で並べる。',
+  '全体で8行以内。背景・補足・長いコードは書かない。',
+  '詳細は、ユーザーが詳細ボタンや質問で求めたときだけ書く。',
+].join('\n')
+
+// Added next to every prompt the user sends: close to the newest message, so it keeps working in a long session.
+const REMINDER = '[concise-reply] 簡潔モード中。結論1文+要点3つまで、全体8行以内で答える。詳細は求められたときだけ。'
 
 // What the band's detail button sends: the skill does the asking and the expanding.
 const DETAIL_TEXT =
@@ -27,6 +36,13 @@ export const register: Register = on => {
     return {
       sections: [...out.sections, { id: 'concise-reply:rule', text: RULE, scope: 'session' }],
     }
+  })
+
+  on('prompt.submit', async ($, e, next) => {
+    // Not for slash commands, engine-made prompts, or the detail request itself.
+    if (e.command || e.isMeta || e.text === DETAIL_TEXT) return next(e)
+    if (!(await read($, isOn))) return next(e)
+    return next({ ...e, context: [...(e.context ?? []), REMINDER] })
   })
 
   on('command.run', { command: 'concise' }, async $ => {

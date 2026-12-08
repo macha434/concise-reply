@@ -98,3 +98,21 @@ test('the detail button submits the detail request', async ($, on) => {
   expect(sent.every(t => t.includes('concise-reply:detail'))).toBe(true)
   await ui.unmount()
 })
+
+test('every prompt gets a short reminder while ON, but not when OFF or for the detail request', async ($, on) => {
+  const seen: (readonly string[])[] = []
+  on('command.register', () => ({ value: { command: 'concise' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('prompt.submit', (_, e) => { seen.push(e.context ?? []); return { text: e.text } })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  await $.prompt.submit({ text: 'hello', wait: false, origin: { kind: 'composer' } })
+  expect(seen.at(-1)?.some(c => c.includes('[concise-reply]'))).toBe(true)
+
+  await $.prompt.submit({ text: '直前の回答を詳しく知りたいです。concise-reply:detail スキルの手順に従って、話題が複数なら先にどれにするか聞いてください。', wait: false, origin: { kind: 'composer' } })
+  expect(seen.at(-1)?.some(c => c.includes('[concise-reply]'))).toBe(false)
+
+  await $.command.run(CONCISE)
+  await $.prompt.submit({ text: 'hello again', wait: false, origin: { kind: 'composer' } })
+  expect(seen.at(-1)?.some(c => c.includes('[concise-reply]'))).toBe(false)
+})
