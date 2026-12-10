@@ -6,16 +6,15 @@ const isOn = atom({ plugin: 'concise-reply', key: 'isOn' } as const, true)
 
 // The answer shape is fixed on purpose: a shape is easier to keep than "be short".
 const RULE = [
-  '簡潔モード。返答は必ず次の形にする。',
+  '簡潔モード。返答は、詳細を求められたときも含めて、必ず次の形にする。',
   '1行目: 結論または答えを1文で。',
-  '続けて: 要点を箇条書きで3つまで(各1行)。',
-  '最後: 話題が複数あるときだけ、話題名を1行で並べる。',
+  '続けて: 要点を番号付きリスト(1. 2. 3.)で3つまで。各1行。箇条書き(- や ・)は使わない。',
   '全体で8行以内。背景・補足・長いコードは書かない。',
-  '詳細は、ユーザーが詳細ボタンや質問で求めたときだけ書く。',
+  '詳細は、ユーザーが詳細ボタンや質問で求めたときだけ書く。求められたときも、同じ形で、求められた1つの話題だけを答える。',
 ].join('\n')
 
 // Added next to every prompt the user sends: close to the newest message, so it keeps working in a long session.
-const REMINDER = '[concise-reply] 簡潔モード中。結論1文+要点3つまで、全体8行以内で答える。詳細は求められたときだけ。'
+const REMINDER = '[concise-reply] 簡潔モード中。結論1文 + 番号付きの要点3つまで、全体8行以内。詳細を求められたときも同じ形で、1話題だけ答える。'
 
 // What the band's detail button sends: the skill does the asking and the expanding.
 const DETAIL_TEXT =

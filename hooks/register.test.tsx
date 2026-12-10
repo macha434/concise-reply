@@ -116,3 +116,16 @@ test('every prompt gets a short reminder while ON, but not when OFF or for the d
   await $.prompt.submit({ text: 'hello again', wait: false, origin: { kind: 'composer' } })
   expect(seen.at(-1)?.some(c => c.includes('[concise-reply]'))).toBe(false)
 })
+
+test('the rule asks for a numbered list and the same shape for details', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'concise' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('prompt.compose', () => ({ sections: [] }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const out = await $.prompt.compose({ model: 'm', promptModel: 'm', surfaces: [], tools: [], outputStyle: null, traits: [] })
+  const text = out.sections.find(s => s.id === 'concise-reply:rule')?.text ?? ''
+  expect(text).toContain('番号付きリスト')
+  expect(text).toContain('詳細を求められたときも')
+  expect(text).not.toContain('話題名')
+})
